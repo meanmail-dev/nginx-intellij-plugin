@@ -32,6 +32,13 @@ val streamListen = Directive(
     context = listOf(streamServer)
 )
 
+val streamServerName = Directive(
+    name = "server_name",
+    description = "Sets the names of a stream virtual server",
+    module = ngx_stream_core_module,
+    context = listOf(streamServer)
+)
+
 val streamPrereadBufferSize = Directive(
     name = "preread_buffer_size",
     description = "Sets the buffer size for reading initial data from the proxied server before processing",
