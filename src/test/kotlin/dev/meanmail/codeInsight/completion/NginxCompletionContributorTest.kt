@@ -149,7 +149,7 @@ class NginxCompletionContributorTest : BasePlatformTestCase() {
             """
             http {
                 upstream backend {
-                    sti<caret>
+                    stick<caret>
                 }
             }
         """.trimIndent(),
