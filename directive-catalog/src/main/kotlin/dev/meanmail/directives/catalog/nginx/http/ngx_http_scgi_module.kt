@@ -153,13 +153,6 @@ val scgiCachePath = Directive(
     module = ngx_http_scgi_module
 )
 
-val scgiCachePurge = Directive(
-    name = "scgi_cache_purge",
-    description = "Defines the conditions under which cached responses are purged",
-    context = listOf(http, server, location),
-    module = ngx_http_scgi_module
-)
-
 val scgiCacheRevalidate = Directive(
     name = "scgi_cache_revalidate",
     description = """
@@ -390,6 +383,20 @@ val scgiTempFileWriteSize = Directive(
 val scgiTempPath = Directive(
     name = "scgi_temp_path",
     description = "Defines a directory for storing temporary files when buffering SCGI server responses",
+    context = listOf(http, server, location),
+    module = ngx_http_scgi_module
+)
+
+val scgiSocketReceiveBuffer = Directive(
+    name = "scgi_socket_rcvbuf",
+    description = "Sets the receive buffer size for outgoing upstream sockets",
+    context = listOf(http, server, location),
+    module = ngx_http_scgi_module
+)
+
+val scgiSocketSendBuffer = Directive(
+    name = "scgi_socket_sndbuf",
+    description = "Sets the send buffer size for outgoing upstream sockets",
     context = listOf(http, server, location),
     module = ngx_http_scgi_module
 )

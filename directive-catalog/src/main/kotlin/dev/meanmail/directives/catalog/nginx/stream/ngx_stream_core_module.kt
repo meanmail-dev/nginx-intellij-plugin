@@ -94,3 +94,17 @@ val streamVariablesHashMaxSize = Directive(
     module = ngx_stream_core_module,
     context = listOf(stream)
 )
+
+val streamServerNamesHashBucketSize = Directive(
+    name = "server_names_hash_bucket_size",
+    description = "Sets the bucket size for the stream server name hash table",
+    context = listOf(stream),
+    module = ngx_stream_core_module
+)
+
+val streamServerNamesHashMaxSize = Directive(
+    name = "server_names_hash_max_size",
+    description = "Limits the size of the stream server name hash table",
+    context = listOf(stream),
+    module = ngx_stream_core_module
+)

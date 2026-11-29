@@ -81,7 +81,9 @@ class NginxDirectiveInspectionTest : BasePlatformTestCase() {
     }
 
     fun testCommercialDirectivesUseTheProQuickFix() {
-        val commercial = listOf("proxy_cache_purge", "fastcgi_cache_purge", "scgi_cache_purge", "uwsgi_cache_purge", "auth_jwt")
+        val commercial = listOf(
+            "proxy_cache_purge", "fastcgi_cache_purge", "scgi_cache_purge", "uwsgi_cache_purge", "auth_jwt"
+        )
         myFixture.enableInspections(NginxDirectiveInspection())
 
         for (name in commercial) {
@@ -98,6 +100,10 @@ class NginxDirectiveInspectionTest : BasePlatformTestCase() {
         for (name in free) {
             assertTrue("Open-source directive '$name' is missing", findDirectives(name).isNotEmpty())
         }
+
+        assertTrue(findDirectives("least_time", listOf("http", "upstream")).isNotEmpty())
+        assertTrue(findDirectives("least_time", listOf("stream", "upstream")).isNotEmpty())
+        assertTrue(findDirectives("tunnel_pass", listOf("http", "server", "location")).isNotEmpty())
     }
 
     fun testUnknownDirectiveQuickFixPreviewDoesNotThrow() {

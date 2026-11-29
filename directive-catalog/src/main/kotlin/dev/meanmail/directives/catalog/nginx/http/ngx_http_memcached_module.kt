@@ -31,13 +31,6 @@ val memcachedConnectTimeout = Directive(
     module = ngx_http_memcached_module
 )
 
-val memcachedForceRanges = Directive(
-    name = "memcached_force_ranges",
-    description = "Enables forced range requests for Memcached content",
-    context = listOf(http, server, location),
-    module = ngx_http_memcached_module
-)
-
 val memcachedGzipFlag = Directive(
     name = "memcached_gzip_flag",
     description = "Sets a flag to test for compressed content in Memcached response",

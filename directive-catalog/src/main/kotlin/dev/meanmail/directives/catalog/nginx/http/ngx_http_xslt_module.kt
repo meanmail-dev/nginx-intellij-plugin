@@ -50,3 +50,10 @@ val xsltTypes = Directive(
     context = listOf(http, server, location),
     module = ngx_http_xslt_module
 )
+
+val xmlExternalEntities = Directive(
+    name = "xml_external_entities",
+    description = "Controls whether XML external entities can be loaded",
+    context = listOf(http, server, location),
+    module = ngx_http_xslt_module
+)

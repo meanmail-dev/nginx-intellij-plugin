@@ -583,3 +583,17 @@ val connectionPoolSize = Directive(
     context = listOf(http, server),
     module = ngx_http_core_module
 )
+
+val clientBodyEarlyRead = Directive(
+    name = "client_body_early_read",
+    description = "Controls early reads of the request body",
+    context = listOf(http, server),
+    module = ngx_http_core_module
+)
+
+val maxHeaders = Directive(
+    name = "max_headers",
+    description = "Limits the number of request header fields",
+    context = listOf(http, server),
+    module = ngx_http_core_module
+)

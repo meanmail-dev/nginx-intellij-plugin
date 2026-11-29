@@ -128,13 +128,6 @@ val proxyCachePath = Directive(
     module = ngx_http_proxy_module
 )
 
-val proxyCachePurge = Directive(
-    name = "proxy_cache_purge",
-    description = "Defines conditions for purging cache entries",
-    context = listOf(http, server, location),
-    module = ngx_http_proxy_module
-)
-
 val proxyCacheRevalidate = Directive(
     name = "proxy_cache_revalidate",
     description = "Enables or disables revalidation of stale cache items",
@@ -503,6 +496,20 @@ val proxyTempFileWriteSize = Directive(
 val proxyTempPath = Directive(
     name = "proxy_temp_path",
     description = "Sets the directory for storing temporary files when proxying",
+    context = listOf(http, server, location),
+    module = ngx_http_proxy_module
+)
+
+val proxySocketReceiveBuffer = Directive(
+    name = "proxy_socket_rcvbuf",
+    description = "Sets the receive buffer size for outgoing upstream sockets",
+    context = listOf(http, server, location),
+    module = ngx_http_proxy_module
+)
+
+val proxySocketSendBuffer = Directive(
+    name = "proxy_socket_sndbuf",
+    description = "Sets the send buffer size for outgoing upstream sockets",
     context = listOf(http, server, location),
     module = ngx_http_proxy_module
 )

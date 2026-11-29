@@ -219,3 +219,24 @@ val streamProxyUploadRate = Directive(
     context = listOf(stream, streamServer),
     module = ngx_stream_proxy_module
 )
+
+val streamProxySslAlpn = Directive(
+    name = "proxy_ssl_alpn",
+    description = "Selects the ALPN protocols offered to TLS upstream servers",
+    context = listOf(stream, streamServer),
+    module = ngx_stream_proxy_module
+)
+
+val streamProxySocketReceiveBuffer = Directive(
+    name = "proxy_socket_rcvbuf",
+    description = "Sets the receive buffer size for outgoing upstream sockets",
+    context = listOf(stream, streamServer),
+    module = ngx_stream_proxy_module
+)
+
+val streamProxySocketSendBuffer = Directive(
+    name = "proxy_socket_sndbuf",
+    description = "Sets the send buffer size for outgoing upstream sockets",
+    context = listOf(stream, streamServer),
+    module = ngx_stream_proxy_module
+)

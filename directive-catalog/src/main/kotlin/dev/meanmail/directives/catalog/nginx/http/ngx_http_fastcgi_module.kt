@@ -121,13 +121,6 @@ val fastcgiCachePath = Directive(
     module = ngx_http_fastcgi_module
 )
 
-val fastcgiCachePurge = Directive(
-    name = "fastcgi_cache_purge",
-    description = "Defines conditions for purging cached content",
-    context = listOf(http, server, location),
-    module = ngx_http_fastcgi_module
-)
-
 val fastcgiCacheRevalidate = Directive(
     name = "fastcgi_cache_revalidate",
     description = "Enables revalidation of expired cache items using conditional requests",
@@ -160,13 +153,6 @@ val fastcgiConnectTimeout = Directive(
     name = "fastcgi_connect_timeout",
     description = "Sets the timeout for establishing a connection with a FastCGI server",
     context = listOf(http, server, location),
-    module = ngx_http_fastcgi_module
-)
-
-val fastcgiConvertVariables = Directive(
-    name = "fastcgi_convert_variables",
-    description = "Controls the conversion of variables in FastCGI request parameters",
-        context = listOf(http, server, location),
     module = ngx_http_fastcgi_module
 )
 
@@ -257,20 +243,6 @@ val fastcgiNextUpstreamTimeout = Directive(
 val fastcgiNoCache = Directive(
     name = "fastcgi_no_cache",
     description = "Defines the conditions under which the response will not be cached",
-    context = listOf(http, server, location),
-    module = ngx_http_fastcgi_module
-)
-
-val fastcgiParamLongValue = Directive(
-    name = "fastcgi_param_long_value",
-    description = "Controls the handling of long parameter values in FastCGI requests",
-        context = listOf(http, server, location),
-    module = ngx_http_fastcgi_module
-)
-
-val fastcgiParams = Directive(
-    name = "fastcgi_params",
-    description = "Includes a standard set of FastCGI parameters for passing to the FastCGI server",
     context = listOf(http, server, location),
     module = ngx_http_fastcgi_module
 )
@@ -376,6 +348,20 @@ val fastcgiTempPath = Directive(
 val fastcgiTempFileWriteSize = Directive(
     name = "fastcgi_temp_file_write_size",
     description = "Sets the size of temporary files when buffering responses from the FastCGI server",
+    context = listOf(http, server, location),
+    module = ngx_http_fastcgi_module
+)
+
+val fastcgiSocketReceiveBuffer = Directive(
+    name = "fastcgi_socket_rcvbuf",
+    description = "Sets the receive buffer size for outgoing upstream sockets",
+    context = listOf(http, server, location),
+    module = ngx_http_fastcgi_module
+)
+
+val fastcgiSocketSendBuffer = Directive(
+    name = "fastcgi_socket_sndbuf",
+    description = "Sets the send buffer size for outgoing upstream sockets",
     context = listOf(http, server, location),
     module = ngx_http_fastcgi_module
 )

@@ -8,7 +8,7 @@ import dev.meanmail.directives.catalog.nginx.stream.stream
 
 val ngx_stream_upstream_module = NginxModule(
     name = "ngx_stream_upstream_module",
-    description = "Comprehensive stream module for advanced load balancing, server health checks, and dynamic upstream configuration in TCP/UDP proxying"
+    description = "Defines groups of upstream servers and load balancing for TCP and UDP proxying"
 )
 
 val streamUpstream = Directive(
@@ -63,6 +63,13 @@ val streamUpstreamResolver = Directive(
 val streamUpstreamResolverTimeout = Directive(
     name = "resolver_timeout",
     description = "Sets the timeout for DNS server resolution in stream context",
+    context = listOf(streamUpstream),
+    module = ngx_stream_upstream_module
+)
+
+val streamUpstreamLeastTime = Directive(
+    name = "least_time",
+    description = "Balances connections using upstream timing and active connections",
     context = listOf(streamUpstream),
     module = ngx_stream_upstream_module
 )

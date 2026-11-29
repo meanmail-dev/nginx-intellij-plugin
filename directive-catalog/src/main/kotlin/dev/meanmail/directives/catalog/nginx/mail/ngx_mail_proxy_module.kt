@@ -50,3 +50,10 @@ val xclient = Directive(
     module = ngx_mail_proxy_module,
     context = listOf(mail, mailServer)
 )
+
+val mailProxyEnabled = Directive(
+    name = "proxy",
+    description = "Enables proxying for mail connections",
+    context = listOf(mail, mailServer),
+    module = ngx_mail_proxy_module
+)
