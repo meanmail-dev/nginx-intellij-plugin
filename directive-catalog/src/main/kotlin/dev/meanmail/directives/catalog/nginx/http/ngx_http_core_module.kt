@@ -282,13 +282,6 @@ val logSubrequest = Directive(
     module = ngx_http_core_module
 )
 
-val maxErrors = Directive(
-    "max_errors",
-    description = "Sets the maximum number of errors before closing the connection",
-    context = listOf(http, server, location),
-    module = ngx_http_core_module
-)
-
 val maxRanges = Directive(
     "max_ranges",
     description = "Sets the maximum number of ranges allowed in a request",

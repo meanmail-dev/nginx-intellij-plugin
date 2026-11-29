@@ -110,6 +110,8 @@ class NginxDirectiveInspectionTest : BasePlatformTestCase() {
         assertTrue(findDirectives("least_time", listOf("http", "upstream")).isNotEmpty())
         assertTrue(findDirectives("least_time", listOf("stream", "upstream")).isNotEmpty())
         assertTrue(findDirectives("tunnel_pass", listOf("http", "server", "location")).isNotEmpty())
+        assertTrue(findDirectives("max_errors", listOf("mail", "server")).isNotEmpty())
+        assertTrue(findDirectives("max_errors", listOf("http", "server")).isEmpty())
     }
 
     fun testUnknownDirectiveQuickFixPreviewDoesNotThrow() {
