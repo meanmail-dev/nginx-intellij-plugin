@@ -149,7 +149,7 @@ open class AnalyticsService(
     protected open fun shouldFlushOnDispose(): Boolean {
         return try {
             val app = ApplicationManager.getApplication()
-            !app.isDisposed && !app.isDisposeInProgress
+            !app.isDisposed
         } catch (_: IllegalStateException) {
             false
         }
@@ -165,7 +165,7 @@ open class AnalyticsService(
     protected open fun shouldFlushBeforePluginUnload(): Boolean {
         return try {
             val app = ApplicationManager.getApplication()
-            !app.isDisposed && !app.isDisposeInProgress
+            !app.isDisposed
         } catch (_: IllegalStateException) {
             false
         }
