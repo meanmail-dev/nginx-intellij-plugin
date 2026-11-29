@@ -3,59 +3,34 @@ package dev.meanmail.directives
 import com.intellij.psi.PsiFile
 import dev.meanmail.directives.catalog.Directive
 import dev.meanmail.directives.catalog.any
+import dev.meanmail.directives.catalog.findDirectives
 import dev.meanmail.directives.catalog.self
 import dev.meanmail.psi.DirectiveStmt
 
+internal fun List<Directive>.resolveContexts(): Set<Directive> =
+    flatMapTo(mutableSetOf()) { directive ->
+        directive.context.map { if (it == self) directive else it }
+    }
+
 /**
- * Determines the file-level nginx context by analyzing top-level directives.
+ * Returns the contexts that support the most distinct top-level directive names.
  *
- * Resolves sentinel contexts (`any`, `self`) and progressively narrows
- * the context set via intersection. Incompatible directives are skipped
- * to achieve maximum narrowing without collapsing to an empty set.
- *
- * @return the narrowed context set, or `null` if no context could be inferred.
+ * Unknown and unrestricted directives do not narrow the context. Keeping ties avoids
+ * rejecting directives in fragments that can be included in more than one context.
  */
 fun determineFileContext(file: PsiFile): Set<Directive>? {
-    val directives = file.children
-        .filterIsInstance<DirectiveStmt>()
-
-    var context: MutableSet<Directive>? = null
-    for (directive in directives) {
-        val matchingDirectives = Directive.all.filter { it.name == directive.name }
-        if (matchingDirectives.isEmpty()) {
+    val names = file.children.filterIsInstance<DirectiveStmt>().mapNotNull { it.name }.toSet()
+    val support = mutableMapOf<Directive, Int>()
+    for (name in names) {
+        val contexts = findDirectives(name).resolveContexts()
+        if (any in contexts) {
             continue
         }
-
-        // Resolve sentinels: `any` is useless for narrowing, `self` means the directive itself
-        val resolvedContext = matchingDirectives
-            .flatMap { matched ->
-                matched.context.flatMap { ctx ->
-                    when (ctx) {
-                        any -> emptyList()
-                        self -> listOf(matched)
-                        else -> listOf(ctx)
-                    }
-                }
-            }
-            .toSet()
-
-        // Skip directives whose context resolved to nothing (e.g. `include`)
-        if (resolvedContext.isEmpty()) {
-            continue
-        }
-
-        if (context == null) {
-            context = resolvedContext.toMutableSet()
-            continue
-        }
-
-        // Narrow the context; skip this directive if it conflicts
-        // to get the tightest possible context from compatible directives
-        val narrowed = context.intersect(resolvedContext)
-        if (narrowed.isNotEmpty()) {
-            context = narrowed.toMutableSet()
+        for (context in contexts) {
+            support[context] = support.getOrDefault(context, 0) + 1
         }
     }
 
-    return context
+    val strongestSupport = support.values.maxOrNull() ?: return null
+    return support.filterValues { it == strongestSupport }.keys
 }

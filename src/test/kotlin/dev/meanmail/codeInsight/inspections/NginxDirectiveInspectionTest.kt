@@ -51,8 +51,9 @@ class NginxDirectiveInspectionTest : BasePlatformTestCase() {
         val eventDirectives = List(3) { "worker_connections 1024;" }
         val serverDirectives = listOf("listen 80;", "location / {}")
 
-        for (directives in listOf(eventDirectives + serverDirectives, serverDirectives + eventDirectives)) {
-            myFixture.configureByText("fragment.nginx", directives.joinToString("\n"))
+        val orders = listOf(eventDirectives + serverDirectives, serverDirectives + eventDirectives)
+        for ((index, directives) in orders.withIndex()) {
+            myFixture.configureByText("fragment-$index.nginx", directives.joinToString("\n"))
 
             assertEquals(setOf(server), determineFileContext(myFixture.file))
         }
