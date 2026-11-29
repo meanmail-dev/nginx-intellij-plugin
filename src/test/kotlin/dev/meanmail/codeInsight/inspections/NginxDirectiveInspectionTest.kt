@@ -95,6 +95,12 @@ class NginxDirectiveInspectionTest : BasePlatformTestCase() {
         }
     }
 
+    fun testContextMarkersAreNotDirectives() {
+        for (name in listOf("any", "self", "main")) {
+            assertTrue("Context marker '$name' is in the Free catalog", findDirectives(name).isEmpty())
+        }
+    }
+
     fun testCurrentOpenSourceDirectivesAreRecognized() {
         val free = listOf("json_set", "tunnel_pass", "sticky", "least_time", "proxy_socket_rcvbuf")
         for (name in free) {

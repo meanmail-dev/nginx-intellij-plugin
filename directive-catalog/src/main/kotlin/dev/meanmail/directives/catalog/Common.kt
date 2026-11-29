@@ -76,7 +76,6 @@ open class Directive(
         }
 
         private fun initDirectives(): List<Directive> = listOf(
-            *main_module.directives.toTypedArray(),
             *ngx_core_module.directives.toTypedArray(),
             *ngx_google_perftools_module.directives.toTypedArray(),
             *ngx_http_access_module.directives.toTypedArray(),
