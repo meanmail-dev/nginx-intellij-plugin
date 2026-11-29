@@ -1,6 +1,7 @@
 package dev.meanmail.codeInsight.inspections
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import dev.meanmail.directives.catalog.nginx.core.events
 import dev.meanmail.directives.catalog.nginx.http.server
 import dev.meanmail.directives.catalog.nginx.mail.mailServer
 import dev.meanmail.directives.catalog.nginx.stream.streamServer
@@ -43,6 +44,25 @@ class NginxDirectiveInspectionTest : BasePlatformTestCase() {
         )
 
         assertEquals(setOf(streamServer), determineFileContext(myFixture.file))
+        myFixture.checkHighlighting(true, false, true)
+    }
+
+    fun testFileContextUsesDistinctEvidenceRegardlessOfOrder() {
+        val eventDirectives = List(3) { "worker_connections 1024;" }
+        val serverDirectives = listOf("listen 80;", "location / {}")
+
+        for (directives in listOf(eventDirectives + serverDirectives, serverDirectives + eventDirectives)) {
+            myFixture.configureByText("fragment.nginx", directives.joinToString("\n"))
+
+            assertEquals(setOf(server), determineFileContext(myFixture.file))
+        }
+    }
+
+    fun testEquallySupportedContextsRemainCandidates() {
+        myFixture.enableInspections(NginxDirectiveInspection())
+        myFixture.configureByText("fragment.nginx", "worker_connections 1024;\nprotocol smtp;")
+
+        assertEquals(setOf(events, mailServer), determineFileContext(myFixture.file))
         myFixture.checkHighlighting(true, false, true)
     }
 
