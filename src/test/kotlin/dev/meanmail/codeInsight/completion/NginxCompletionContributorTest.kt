@@ -139,7 +139,21 @@ class NginxCompletionContributorTest : BasePlatformTestCase() {
                 }
             }
         """.trimIndent(),
-            "server", "sticky_cookie_insert",
+            "server",
+            strict = true
+        )
+    }
+
+    fun testStickyCompletionInUpstream() {
+        doTest(
+            """
+            http {
+                upstream backend {
+                    sti<caret>
+                }
+            }
+        """.trimIndent(),
+            "sticky",
             strict = true
         )
     }
