@@ -1,6 +1,7 @@
 package dev.meanmail.codeInsight.inspections
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import dev.meanmail.directives.catalog.findDirectives
 import dev.meanmail.directives.catalog.nginx.core.events
 import dev.meanmail.directives.catalog.nginx.http.server
 import dev.meanmail.directives.catalog.nginx.mail.mailServer
@@ -77,6 +78,26 @@ class NginxDirectiveInspectionTest : BasePlatformTestCase() {
 
     fun testUnknownDirective() {
         doTest("unknownDirective.nginx")
+    }
+
+    fun testCommercialDirectivesUseTheProQuickFix() {
+        val commercial = listOf("proxy_cache_purge", "fastcgi_cache_purge", "scgi_cache_purge", "uwsgi_cache_purge", "auth_jwt")
+        myFixture.enableInspections(NginxDirectiveInspection())
+
+        for (name in commercial) {
+            assertTrue("Commercial directive '$name' is in the Free catalog", findDirectives(name).isEmpty())
+            myFixture.configureByText("$name.nginx", "<caret>$name on;")
+            assertTrue(myFixture.availableIntentions.any {
+                it.text == "Directive '$name' may be supported in Pro version"
+            })
+        }
+    }
+
+    fun testCurrentOpenSourceDirectivesAreRecognized() {
+        val free = listOf("json_set", "tunnel_pass", "sticky", "least_time", "proxy_socket_rcvbuf")
+        for (name in free) {
+            assertTrue("Open-source directive '$name' is missing", findDirectives(name).isNotEmpty())
+        }
     }
 
     fun testUnknownDirectiveQuickFixPreviewDoesNotThrow() {
