@@ -30,7 +30,7 @@ dependencies {
     implementation(project(":analytics"))
     testImplementation(libs.junit)
     testImplementation("org.opentest4j:opentest4j:1.3.0")
-    testImplementation("net.java.dev.jna:jna:5.19.0")
+    testImplementation("net.java.dev.jna:jna:5.19.1")
 
     intellijPlatform {
         create(config("platformType"), config("platformVersion")) {
@@ -105,13 +105,13 @@ tasks {
         jvmArgs("-Djna.nosys=true")
     }
 
-    val generateNginxLexer by registering(GenerateLexerTask::class) {
+    val generateNginxLexer = register<GenerateLexerTask>("generateNginxLexer") {
         sourceFile.set(file("src/main/kotlin/dev/meanmail/Nginx.flex"))
         targetOutputDir.set(file("src/main/java/dev/meanmail"))
         purgeOldFiles.set(false)
     }
 
-    val generateNginxParser by registering(GenerateParserTask::class) {
+    val generateNginxParser = register<GenerateParserTask>("generateNginxParser") {
         sourceFile.set(file("src/main/kotlin/dev/meanmail/Nginx.bnf"))
         targetRootOutputDir.set(file("src/main/java"))
         pathToParser.set("src/main/java/dev/meanmail/psi/parser/NginxParser.java")
