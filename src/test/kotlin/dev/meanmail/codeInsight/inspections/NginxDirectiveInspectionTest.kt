@@ -1,6 +1,7 @@
 package dev.meanmail.codeInsight.inspections
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import dev.meanmail.directives.catalog.findDirectives
 import dev.meanmail.directives.catalog.nginx.core.events
 import dev.meanmail.directives.catalog.nginx.http.server
 import dev.meanmail.directives.catalog.nginx.mail.mailServer
@@ -77,6 +78,40 @@ class NginxDirectiveInspectionTest : BasePlatformTestCase() {
 
     fun testUnknownDirective() {
         doTest("unknownDirective.nginx")
+    }
+
+    fun testCommercialDirectivesUseTheProQuickFix() {
+        val commercial = listOf(
+            "proxy_cache_purge", "fastcgi_cache_purge", "scgi_cache_purge", "uwsgi_cache_purge", "auth_jwt"
+        )
+        myFixture.enableInspections(NginxDirectiveInspection())
+
+        for (name in commercial) {
+            assertTrue("Commercial directive '$name' is in the Free catalog", findDirectives(name).isEmpty())
+            myFixture.configureByText("$name.nginx", "<caret>$name on;")
+            assertTrue(myFixture.availableIntentions.any {
+                it.text == "Directive '$name' may be supported in Pro version"
+            })
+        }
+    }
+
+    fun testContextMarkersAreNotDirectives() {
+        for (name in listOf("any", "self", "main")) {
+            assertTrue("Context marker '$name' is in the Free catalog", findDirectives(name).isEmpty())
+        }
+    }
+
+    fun testCurrentOpenSourceDirectivesAreRecognized() {
+        val free = listOf("json_set", "tunnel_pass", "sticky", "least_time", "proxy_socket_rcvbuf")
+        for (name in free) {
+            assertTrue("Open-source directive '$name' is missing", findDirectives(name).isNotEmpty())
+        }
+
+        assertTrue(findDirectives("least_time", listOf("http", "upstream")).isNotEmpty())
+        assertTrue(findDirectives("least_time", listOf("stream", "upstream")).isNotEmpty())
+        assertTrue(findDirectives("tunnel_pass", listOf("http", "server", "location")).isNotEmpty())
+        assertTrue(findDirectives("max_errors", listOf("mail", "server")).isNotEmpty())
+        assertTrue(findDirectives("max_errors", listOf("http", "server")).isEmpty())
     }
 
     fun testUnknownDirectiveQuickFixPreviewDoesNotThrow() {

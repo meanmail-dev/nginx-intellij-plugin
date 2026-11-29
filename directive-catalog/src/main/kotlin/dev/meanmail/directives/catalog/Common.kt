@@ -76,7 +76,6 @@ open class Directive(
         }
 
         private fun initDirectives(): List<Directive> = listOf(
-            *main_module.directives.toTypedArray(),
             *ngx_core_module.directives.toTypedArray(),
             *ngx_google_perftools_module.directives.toTypedArray(),
             *ngx_http_access_module.directives.toTypedArray(),
@@ -100,6 +99,7 @@ open class Directive(
             *ngx_http_headers_module.directives.toTypedArray(),
             *ngx_http_image_filter_module.directives.toTypedArray(),
             *ngx_http_index_module.directives.toTypedArray(),
+            *ngx_http_json_module.directives.toTypedArray(),
             *ngx_http_js_module.directives.toTypedArray(),
             *ngx_http_limit_conn_module.directives.toTypedArray(),
             *ngx_http_limit_req_module.directives.toTypedArray(),
@@ -123,6 +123,7 @@ open class Directive(
             *ngx_http_ssl_module.directives.toTypedArray(),
             *ngx_http_stub_status_module.directives.toTypedArray(),
             *ngx_http_sub_module.directives.toTypedArray(),
+            *ngx_http_tunnel_module.directives.toTypedArray(),
             *ngx_http_upstream_module.directives.toTypedArray(),
             *ngx_http_userid_module.directives.toTypedArray(),
             *ngx_http_uwsgi_module.directives.toTypedArray(),

@@ -282,13 +282,6 @@ val logSubrequest = Directive(
     module = ngx_http_core_module
 )
 
-val maxErrors = Directive(
-    "max_errors",
-    description = "Sets the maximum number of errors before closing the connection",
-    context = listOf(http, server, location),
-    module = ngx_http_core_module
-)
-
 val maxRanges = Directive(
     "max_ranges",
     description = "Sets the maximum number of ranges allowed in a request",
@@ -580,6 +573,20 @@ val authDelay = Directive(
 val connectionPoolSize = Directive(
     "connection_pool_size",
     "Allows accurate tuning of per-connection memory allocations",
+    context = listOf(http, server),
+    module = ngx_http_core_module
+)
+
+val clientBodyEarlyRead = Directive(
+    name = "client_body_early_read",
+    description = "Controls early reads of the request body",
+    context = listOf(http, server),
+    module = ngx_http_core_module
+)
+
+val maxHeaders = Directive(
+    name = "max_headers",
+    description = "Limits the number of request header fields",
     context = listOf(http, server),
     module = ngx_http_core_module
 )

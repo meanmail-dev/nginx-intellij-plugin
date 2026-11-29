@@ -7,23 +7,7 @@ import dev.meanmail.directives.catalog.nginx.http.http
 
 val ngx_http_upstream_module = NginxModule(
     name = "ngx_http_upstream_module",
-    description = """
-        The ngx_http_upstream_module module is used to define groups of servers that can be referenced by:
-        - proxy_pass
-        - fastcgi_pass
-        - uwsgi_pass
-        - scgi_pass
-        - memcached_pass
-        - grpc_pass
-        
-        Key features:
-        - Load balancing (round-robin, least connections, IP hash)
-        - Server weights and connection limits
-        - Health checks and failover
-        - Keepalive connections
-        - Dynamic reconfiguration (commercial subscription)
-        - DNS resolution and service discovery
-    """.trimIndent()
+    description = "Defines groups of upstream servers and their load balancing settings"
 )
 
 val upstream = Directive(
@@ -48,37 +32,14 @@ val upstream = Directive(
 
 val upstreamServer = Directive(
     name = "server",
-    description = """
-        Defines address and parameters of a server in an upstream group.
-        The address can be:
-        - Domain name or IP address with optional port (default: 80)
-        - UNIX-domain socket path with "unix:" prefix
-        
-        A domain name resolving to multiple IPs defines multiple servers at once.
-        
-        Commercial subscription features:
-        - resolve: monitors changes of IP addresses for domain names
-        - service: enables DNS SRV records resolution
-        - slow_start: gradually recovers server weight
-        - drain: puts server in "draining" mode
-    """.trimIndent(),
+    description = "Defines an upstream server and its connection, weight, and failure settings",
     context = listOf(upstream),
     module = ngx_http_upstream_module
 )
 
 val zone = Directive(
     name = "zone",
-    description = """
-        Defines shared memory zone for storing upstream group configuration and run-time state.
-        Multiple groups may share the same zone.
-        
-        Required for:
-        - Dynamic reconfiguration without restart
-        - Health checks
-        - DNS resolution updates
-        
-        Commercial subscription feature.
-    """.trimIndent(),
+    description = "Shares upstream configuration and runtime state between worker processes",
     context = listOf(upstream),
     module = ngx_http_upstream_module
 )
@@ -145,13 +106,6 @@ val random = Directive(
     module = ngx_http_upstream_module
 )
 
-val stickyCookieInsert = Directive(
-    name = "sticky_cookie_insert",
-    description = "Inserts a sticky cookie for upstream servers",
-    context = listOf(upstream),
-    module = ngx_http_upstream_module
-)
-
 val upstreamKeepaliveRequests = Directive(
     name = "keepalive_requests",
     description = "Sets the number of requests to send over a keepalive connection",
@@ -214,6 +168,20 @@ val upstreamServerResolverTimeout = Directive(
         Example:
         resolver_timeout 5s;
     """.trimIndent(),
+    context = listOf(upstream),
+    module = ngx_http_upstream_module
+)
+
+val upstreamLeastTime = Directive(
+    name = "least_time",
+    description = "Balances requests using upstream response times and active connections",
+    context = listOf(upstream),
+    module = ngx_http_upstream_module
+)
+
+val upstreamSticky = Directive(
+    name = "sticky",
+    description = "Keeps requests from a client associated with the same upstream server",
     context = listOf(upstream),
     module = ngx_http_upstream_module
 )

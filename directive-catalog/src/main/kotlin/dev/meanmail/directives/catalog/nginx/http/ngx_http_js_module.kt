@@ -197,3 +197,10 @@ val jsLoadHttpNativeModule = Directive(
     context = listOf(main),
     module = ngx_http_js_module
 )
+
+val jsAccess = Directive(
+    name = "js_access",
+    description = "Runs a JavaScript function during access checks",
+    context = listOf(location, locationIf, limitExcept),
+    module = ngx_http_js_module
+)

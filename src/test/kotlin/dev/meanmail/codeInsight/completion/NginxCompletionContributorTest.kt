@@ -130,17 +130,28 @@ class NginxCompletionContributorTest : BasePlatformTestCase() {
     }
 
     fun testUpstreamContext() {
-        // Upstream directives should be available in the upstream block
-        doTest(
-            """
+        doSingleUpstreamCompletionTest("ser", "server")
+    }
+
+    fun testStickyCompletionInUpstream() {
+        doSingleUpstreamCompletionTest("stick", "sticky")
+    }
+
+    private fun doSingleUpstreamCompletionTest(prefix: String, completion: String) {
+        val before = """
             http {
                 upstream backend {
-                    ser<caret>
+                    $prefix<caret>
                 }
             }
-        """.trimIndent(),
-            "server", "sticky_cookie_insert",
-            strict = true
-        )
+        """.trimIndent()
+        myFixture.configureByText("nginx.conf", before)
+
+        val variants = myFixture.completeBasic()
+        if (variants == null) {
+            myFixture.checkResult(before.replace("$prefix<caret>", "$completion<caret>"))
+        } else {
+            assertEquals(setOf(completion), variants.map { it.lookupString }.toSet())
+        }
     }
 }

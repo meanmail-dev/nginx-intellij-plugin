@@ -107,3 +107,10 @@ val acmeProfile = Directive(
     context = listOf(acmeIssuer),
     module = ngx_http_acme_module
 )
+
+val acmeCommonNameInCsr = Directive(
+    name = "common_name_in_csr",
+    description = "Controls whether the certificate signing request includes a common name",
+    context = listOf(acmeIssuer),
+    module = ngx_http_acme_module
+)

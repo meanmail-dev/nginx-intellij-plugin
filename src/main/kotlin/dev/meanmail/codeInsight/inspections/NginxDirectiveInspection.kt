@@ -164,8 +164,8 @@ class NginxDirectiveInspection : LocalInspectionTool() {
                 project = project,
                 source = ProFeatureEntryPoint.UNKNOWN_DIRECTIVE,
                 title = "Recognize '$directiveName' with Nginx Pro",
-                message = "'$directiveName' looks like a directive from a third-party module. " +
-                    "Nginx Pro ships catalogs for OpenResty, Brotli, GeoIP2, ModSecurity and more, " +
+                message = "'$directiveName' is outside the Free catalog. " +
+                    "Nginx Pro includes NGINX Plus directives and catalogs for OpenResty, Brotli, GeoIP2, ModSecurity and more, " +
                     "so directives like this get completion, docs and validation instead of a warning. " +
                     "Free 14-day trial, no account needed.",
                 onInstall = {

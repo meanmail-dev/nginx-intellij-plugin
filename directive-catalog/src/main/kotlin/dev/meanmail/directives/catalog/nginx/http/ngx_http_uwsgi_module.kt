@@ -121,13 +121,6 @@ val uwsgiCachePath = Directive(
     module = ngx_http_uwsgi_module
 )
 
-val uwsgiCachePurge = Directive(
-    name = "uwsgi_cache_purge",
-    description = "Allows purging specific cache entries",
-    context = listOf(http, server, location),
-    module = ngx_http_uwsgi_module
-)
-
 val uwsgiCacheRevalidate = Directive(
     name = "uwsgi_cache_revalidate",
     description = "Allows revalidating expired cache items",
@@ -194,13 +187,6 @@ val uwsgiIntcpBuffer = Directive(
 val uwsgiInterceptErrors = Directive(
     name = "uwsgi_intercept_errors",
     description = "Determines whether to intercept HTTP error responses from the uwsgi server",
-        context = listOf(http, server, location),
-    module = ngx_http_uwsgi_module
-)
-
-val uwsgiKeepConn = Directive(
-    name = "uwsgi_keep_conn",
-    description = "Keeps the connection with the uwsgi server open",
         context = listOf(http, server, location),
     module = ngx_http_uwsgi_module
 )
@@ -436,34 +422,6 @@ val uwsgiStoreAccess = Directive(
     module = ngx_http_uwsgi_module
 )
 
-val uwsgiStoreBuffering = Directive(
-    name = "uwsgi_store_buffering",
-    description = "Enables or disables buffering of responses from uwsgi servers before storing",
-        context = listOf(http, server, location),
-    module = ngx_http_uwsgi_module
-)
-
-val uwsgiStoreBufferSize = Directive(
-    name = "uwsgi_store_buffer_size",
-    description = "Sets the size of the buffer used for storing uwsgi server responses",
-    context = listOf(http, server, location),
-    module = ngx_http_uwsgi_module
-)
-
-val uwsgiStoreMaxSize = Directive(
-    name = "uwsgi_store_max_size",
-    description = "Sets the maximum size of files created with uwsgi_store",
-    context = listOf(http, server, location),
-    module = ngx_http_uwsgi_module
-)
-
-val uwsgiStoreNoUpdateError = Directive(
-    name = "uwsgi_store_no_update_error",
-    description = "Determines whether to return an error if the file cannot be updated",
-        context = listOf(http, server, location),
-    module = ngx_http_uwsgi_module
-)
-
 val uwsgiTempFileWriteSize = Directive(
     name = "uwsgi_temp_file_write_size",
     description = "Sets the size of temporary files used for storing responses from uwsgi servers",
@@ -474,6 +432,20 @@ val uwsgiTempFileWriteSize = Directive(
 val uwsgiTempPath = Directive(
     name = "uwsgi_temp_path",
     description = "Defines a directory for storing temporary files with responses from uwsgi servers",
+    context = listOf(http, server, location),
+    module = ngx_http_uwsgi_module
+)
+
+val uwsgiSocketReceiveBuffer = Directive(
+    name = "uwsgi_socket_rcvbuf",
+    description = "Sets the receive buffer size for outgoing upstream sockets",
+    context = listOf(http, server, location),
+    module = ngx_http_uwsgi_module
+)
+
+val uwsgiSocketSendBuffer = Directive(
+    name = "uwsgi_socket_sndbuf",
+    description = "Sets the send buffer size for outgoing upstream sockets",
     context = listOf(http, server, location),
     module = ngx_http_uwsgi_module
 )

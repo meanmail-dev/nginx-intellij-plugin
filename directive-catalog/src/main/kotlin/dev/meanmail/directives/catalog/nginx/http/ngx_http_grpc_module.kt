@@ -225,3 +225,17 @@ val grpcSslVerifyDepth = Directive(
     context = listOf(http, server, location),
     module = ngx_http_grpc_module
 )
+
+val grpcSocketReceiveBuffer = Directive(
+    name = "grpc_socket_rcvbuf",
+    description = "Sets the receive buffer size for outgoing upstream sockets",
+    context = listOf(http, server, location),
+    module = ngx_http_grpc_module
+)
+
+val grpcSocketSendBuffer = Directive(
+    name = "grpc_socket_sndbuf",
+    description = "Sets the send buffer size for outgoing upstream sockets",
+    context = listOf(http, server, location),
+    module = ngx_http_grpc_module
+)
