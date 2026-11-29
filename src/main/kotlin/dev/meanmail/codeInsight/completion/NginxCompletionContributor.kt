@@ -48,7 +48,7 @@ class DirectiveNameCompletionProvider : CompletionProvider<CompletionParameters>
         val name = parent?.name
 
         val directives = directiveCache.getOrPut(name) {
-            if (name == null || parent == null) {
+            if (name == null) {
                 Directive.all
             } else {
                 val directives = findDirectives(name, parent.path.subList(0, parent.path.size - 1))
