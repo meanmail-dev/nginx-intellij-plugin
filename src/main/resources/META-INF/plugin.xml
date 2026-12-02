@@ -26,6 +26,11 @@
 <p><a href="https://meanmail.dev/plugins/18280?utm_source=jetbrains_marketplace&utm_medium=plugin_description&utm_campaign=nginx_free_to_pro">Nginx Configuration Pro</a> adds 14 inspections with quick fixes, refactoring (rename, safe delete, extract to include), 30+ live templates, context-aware completion for 1090+ directives, Find Usages, Docker/envsubst support, and OpenResty module support.</p>
 ]]></description>
     <change-notes><![CDATA[
+<b>2026.5.0</b>
+<ul>
+    <li>Fix an intermittent IDE settings save error when a Pro feature notification is shown or interacted with (<a href="https://github.com/meanmail-dev/nginx-intellij-plugin/issues/126">#126</a>).</li>
+</ul>
+
 <b>2026.4.0</b>
 <ul>
     <li>Refresh completion and validation for NGINX Open Source 1.31.10, including sticky sessions and CONNECT tunnels. Directives reserved for NGINX Plus now point to Nginx Configuration Pro.</li>
