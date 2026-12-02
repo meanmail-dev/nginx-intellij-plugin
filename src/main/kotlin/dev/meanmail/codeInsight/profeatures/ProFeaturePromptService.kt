@@ -15,14 +15,19 @@ import com.intellij.openapi.project.Project
 @State(name = "NginxProFeaturePromptState", storages = [Storage("nginx-pro-feature-prompt-state.xml")])
 @Service(Service.Level.APP)
 class ProFeaturePromptService : PersistentStateComponent<ProFeaturePromptState> {
+    private val stateLock = Any()
     private var state = ProFeaturePromptState()
     private val policy = ProFeaturePromptPolicy()
     private var shownNotificationsThisSession = 0
 
-    override fun getState(): ProFeaturePromptState = state
+    override fun getState(): ProFeaturePromptState = synchronized(stateLock) {
+        state.copy()
+    }
 
     override fun loadState(state: ProFeaturePromptState) {
-        this.state = state
+        synchronized(stateLock) {
+            this.state = state.copy()
+        }
     }
 
     fun tryShowNotification(
@@ -35,13 +40,14 @@ class ProFeaturePromptService : PersistentStateComponent<ProFeaturePromptState> 
     ): Boolean {
         if (isProInstalled()) return false
 
-        val now = System.currentTimeMillis()
-        if (!policy.canShow(source, now, state, shownNotificationsThisSession)) {
-            return false
+        synchronized(stateLock) {
+            val now = System.currentTimeMillis()
+            if (!policy.canShow(source, now, state, shownNotificationsThisSession)) {
+                return false
+            }
+            state.lastShownAtBySource[source.name] = now
+            shownNotificationsThisSession++
         }
-
-        state.lastShownAtBySource[source.name] = now
-        shownNotificationsThisSession++
         ProFeaturePromptAnalytics.onShown(source, "notification")
 
         ApplicationManager.getApplication().invokeLater {
@@ -51,14 +57,18 @@ class ProFeaturePromptService : PersistentStateComponent<ProFeaturePromptState> 
 
             notification.addAction(
                 NotificationAction.createSimpleExpiring(actionText) {
-                    state.lastClickedAtBySource[source.name] = System.currentTimeMillis()
+                    synchronized(stateLock) {
+                        state.lastClickedAtBySource[source.name] = System.currentTimeMillis()
+                    }
                     ProFeaturePromptAnalytics.onClicked(source, "notification")
                     onInstall?.invoke()
                 }
             )
 
             notification.whenExpired {
-                state.lastDismissedAtBySource[source.name] = System.currentTimeMillis()
+                synchronized(stateLock) {
+                    state.lastDismissedAtBySource[source.name] = System.currentTimeMillis()
+                }
                 ProFeaturePromptAnalytics.onDismissed(source, "notification")
             }
 
