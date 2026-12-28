@@ -1,5 +1,6 @@
 package dev.meanmail.codeInsight.inspections
 
+import com.intellij.codeInspection.LocalInspectionEP
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import dev.meanmail.directives.catalog.findDirectives
 import dev.meanmail.directives.catalog.nginx.core.events
@@ -9,6 +10,13 @@ import dev.meanmail.directives.catalog.nginx.stream.streamServer
 import dev.meanmail.directives.determineFileContext
 
 class NginxDirectiveInspectionTest : BasePlatformTestCase() {
+    fun testInspectionLoadsFromPluginDescriptor() {
+        val extension = LocalInspectionEP.LOCAL_INSPECTION.extensionList.single {
+            it.shortName == "NginxDirectiveInspection"
+        }
+        assertTrue(extension.instantiateTool() is NginxDirectiveInspection)
+    }
+
     override fun getTestDataPath(): String {
         return "src/test/resources/dev/meanmail/inspections/directive"
     }

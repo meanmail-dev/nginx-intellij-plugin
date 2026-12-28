@@ -14,7 +14,10 @@ import java.net.HttpURLConnection
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.locks.ReentrantLock
 
 open class AnalyticsService(
     private val config: AnalyticsConfig,
@@ -23,20 +26,31 @@ open class AnalyticsService(
     private val gson = Gson()
     private val queueType = object : TypeToken<List<Map<String, Any?>>>() {}.type
     private val queueLock = Any()
+    private val flushLock = ReentrantLock()
+    private val thresholdFlushScheduled = AtomicBoolean()
 
     @Volatile
     private var queueRestored: Boolean = false
+
+    @Volatile
+    private var disposed = false
+
     private val eventQueue = ConcurrentLinkedQueue<Map<String, Any?>>()
 
-    private val flushTask = AppExecutorUtil.getAppScheduledExecutorService()
-        .scheduleWithFixedDelay(::flush, 1, 1, TimeUnit.MINUTES)
+    private val flushExecutor = AppExecutorUtil.getAppScheduledExecutorService()
+    private val flushTask = flushExecutor.scheduleWithFixedDelay(
+        { flush(onlyIfActive = true) },
+        1,
+        1,
+        TimeUnit.MINUTES,
+    )
 
     private fun getDistinctId(): String {
         return SharedDistinctIdStorage.get()
     }
 
     fun capture(event: String, properties: Map<String, Any?> = emptyMap()) {
-        if (!settings.isEnabled) return
+        if (!settings.isEnabled || disposed) return
         ensureQueueRestored()
 
         val allProperties = buildMap {
@@ -54,13 +68,35 @@ open class AnalyticsService(
             }
         )
 
-        synchronized(queueLock) {
+        val batchReady = synchronized(queueLock) {
+            if (disposed) return
             eventQueue.add(eventData)
             persistQueueToDisk()
+            eventQueue.size >= MAX_QUEUE_SIZE
         }
 
-        if (eventQueue.size >= MAX_QUEUE_SIZE) {
-            flush()
+        if (batchReady) {
+            scheduleThresholdFlush()
+        }
+    }
+
+    private fun scheduleThresholdFlush() {
+        if (disposed || !thresholdFlushScheduled.compareAndSet(false, true)) return
+
+        try {
+            flushExecutor.execute {
+                val delivered = try {
+                    flush(onlyIfActive = true)
+                } finally {
+                    thresholdFlushScheduled.set(false)
+                }
+                if (delivered && eventQueue.size >= MAX_QUEUE_SIZE) {
+                    scheduleThresholdFlush()
+                }
+            }
+        } catch (exception: RejectedExecutionException) {
+            thresholdFlushScheduled.set(false)
+            LOG.warn("Could not schedule analytics delivery", exception)
         }
     }
 
@@ -105,45 +141,55 @@ open class AnalyticsService(
         flush()
     }
 
-    private fun flush() {
-        ensureQueueRestored()
-        val batch = synchronized(queueLock) {
-            if (eventQueue.isEmpty()) return
-
-            val extracted = mutableListOf<Map<String, Any?>>()
-            while (extracted.size < MAX_QUEUE_SIZE) {
-                val event = eventQueue.poll() ?: break
-                extracted.add(event)
-            }
-            extracted
+    private fun flush(onlyIfActive: Boolean = false, skipIfBusy: Boolean = false): Boolean {
+        if (skipIfBusy) {
+            if (!flushLock.tryLock()) return false
+        } else {
+            flushLock.lock()
         }
 
-        if (batch.isEmpty()) return
+        try {
+            if (onlyIfActive && disposed) return false
+            ensureQueueRestored()
+            val batch = synchronized(queueLock) { eventQueue.take(MAX_QUEUE_SIZE) }
+            if (batch.isEmpty()) return false
 
-        val payload = mapOf(
-            "api_key" to config.posthogApiKey,
-            "batch" to batch
-        )
+            val payload = mapOf(
+                "api_key" to config.posthogApiKey,
+                "batch" to batch
+            )
 
-        val delivered = sendBatch(payload)
-        synchronized(queueLock) {
-            if (!delivered) {
-                batch.forEach(eventQueue::add)
+            val delivered = sendBatch(payload)
+            synchronized(queueLock) {
+                // A replacement service may already own the durable queue after disposal.
+                if (onlyIfActive && disposed) return false
+                if (delivered) {
+                    repeat(batch.size) { eventQueue.poll() }
+                }
+                persistQueueToDisk()
             }
-            persistQueueToDisk()
+            return delivered
+        } finally {
+            flushLock.unlock()
         }
     }
 
-    override fun dispose() {
-        flushTask.cancel(false)
-        ensureQueueRestored()
-        if (shouldFlushOnDispose()) {
-            flush()
-        } else {
+    private fun flushForLifecycle(shouldFlush: Boolean) {
+        if (!shouldFlush || !flush(skipIfBusy = true)) {
             synchronized(queueLock) {
                 persistQueueToDisk()
             }
         }
+    }
+
+    override fun dispose() {
+        synchronized(queueLock) {
+            if (disposed) return
+            disposed = true
+        }
+        flushTask.cancel(false)
+        ensureQueueRestored()
+        flushForLifecycle(shouldFlushOnDispose())
     }
 
     protected open fun shouldFlushOnDispose(): Boolean {
@@ -158,7 +204,7 @@ open class AnalyticsService(
     fun flushBeforePluginUnload() {
         ensureQueueRestored()
         if (shouldFlushBeforePluginUnload()) {
-            flush()
+            flushForLifecycle(shouldFlush = true)
         }
     }
 

@@ -12,6 +12,7 @@ class AnalyticsCaptureTest : BasePlatformTestCase() {
         val application = ApplicationManager.getApplication()
         val sent = CountDownLatch(1)
         val sentWithReadAccess = AtomicBoolean()
+        val sentOnDispatchThread = AtomicBoolean()
         val config = object : AnalyticsConfig {
             override val posthogApiKey = "test-key"
             override val pluginId = "dev.meanmail.plugin.nginx-intellij-plugin"
@@ -24,6 +25,7 @@ class AnalyticsCaptureTest : BasePlatformTestCase() {
         val service = object : AnalyticsService(config, settings) {
             override fun sendBatch(payload: Map<String, Any?>): Boolean {
                 sentWithReadAccess.set(application.isReadAccessAllowed)
+                sentOnDispatchThread.set(application.isDispatchThread)
                 sent.countDown()
                 return true
             }
@@ -39,6 +41,7 @@ class AnalyticsCaptureTest : BasePlatformTestCase() {
 
             assertTrue("The full queue was not sent", sent.await(10, TimeUnit.SECONDS))
             assertFalse("The full queue was sent inside the caller's read action", sentWithReadAccess.get())
+            assertFalse("The full queue was sent on the IDE dispatch thread", sentOnDispatchThread.get())
         } finally {
             service.dispose()
         }

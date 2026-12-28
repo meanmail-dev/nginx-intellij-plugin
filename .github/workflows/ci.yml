@@ -48,5 +48,13 @@ jobs:
           distribution: 'corretto'
           java-version: '21'
 
-      - name: Build with Gradle
-        run: ./gradlew buildPlugin
+      - name: Build and verify the plugin
+        run: ./gradlew buildPlugin verifyPlugin
+
+      - name: Retain verified plugin distribution
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nginx-configuration
+          path: build/distributions/*.zip
+          if-no-files-found: error
+          retention-days: 3
