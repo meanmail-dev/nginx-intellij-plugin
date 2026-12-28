@@ -18,7 +18,7 @@ class AnalyticsCaptureTest : BasePlatformTestCase() {
             override val notificationGroupId = "Nginx Analytics"
             override val pluginDisplayName = "Nginx Configuration"
         }
-        val settings = AnalyticsSettings().apply {
+        val settings = object : AnalyticsSettings() {}.apply {
             loadState(AnalyticsSettingsState().apply { consentState = ConsentState.ACCEPTED })
         }
         val service = object : AnalyticsService(config, settings) {
