@@ -9,6 +9,7 @@ import com.intellij.psi.FileViewProvider
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.TokenType
+import com.intellij.psi.impl.source.PsiPlainTextFileImpl
 import com.intellij.psi.tree.IFileElementType
 import com.intellij.psi.tree.TokenSet
 import dev.meanmail.psi.NginxFile
@@ -42,6 +43,10 @@ class NginxParserDefinition : ParserDefinition {
     }
 
     override fun createFile(viewProvider: FileViewProvider): PsiFile {
+        // An in-memory file may retain its original language instance after a plugin reload.
+        if (viewProvider.languages.none { it.isKindOf(NginxLanguage) }) {
+            return PsiPlainTextFileImpl(viewProvider)
+        }
         return NginxFile(viewProvider)
     }
 
@@ -58,4 +63,3 @@ class NginxParserDefinition : ParserDefinition {
 val WHITE_SPACES = TokenSet.create(TokenType.WHITE_SPACE)
 val COMMENTS = TokenSet.create(Types.COMMENT)
 val FILE = IFileElementType(NginxLanguage)
- 
